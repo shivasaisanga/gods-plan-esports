@@ -1,0 +1,6 @@
+{% extends "admin/_layout.html" %}{% from "components/macros.html" import csrf with context %}
+{% block title %}Send notification{% endblock %}{% block heading %}Send notification{% endblock %}
+{% block body %}<form class="gp-card" method="post" data-confirm="Send this notification now?">{{ csrf() }}<div class="row g-3"><div class="col-md-6"><label class="form-label">Audience</label><select class="form-select" name="target"><option value="">All verified players</option>{% for t in tournaments %}<option value="{{ t.id }}">Confirmed in: {{ t.title }}</option>{% endfor %}</select></div>
+<div class="col-md-6"><label class="form-label">Or a single Player ID</label><input class="form-control" name="target_player" placeholder="GP..." id="target_player"></div>
+<div class="col-12"><label class="form-label">Title</label><input class="form-control" name="title" required maxlength="140"></div><div class="col-12"><label class="form-label">Message</label><textarea class="form-control" name="body" rows="3" maxlength="400"></textarea></div><div class="col-12"><button class="btn btn-red">Send</button></div></div></form>
+<p class="muted small mt-3">Room credentials are never sent through bulk notifications. They are released automatically to eligible participants only.</p>{% endblock %}

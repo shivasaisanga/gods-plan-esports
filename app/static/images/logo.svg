@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="GODS PLAN ESPORTS">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2d4a"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+<path d="M32 3 58 14v22c0 13-10 22-26 25C16 58 6 49 6 36V14z" fill="#0b0b12" stroke="url(#g)" stroke-width="3"/>
+<path d="M32 15v34M20 24l12-9 12 9M22 40h20" fill="none" stroke="url(#g)" stroke-width="4" stroke-linecap="square"/>
+<circle cx="32" cy="31" r="5" fill="#ff2d4a"/></svg>

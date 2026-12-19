@@ -1,0 +1,7 @@
+{% extends "auth/_shell.html" %}{% from "components/macros.html" import field with context %}
+{% block title %}Create account{% endblock %}{% block kicker %}JOIN THE ARENA{% endblock %}{% block heading %}Create your account{% endblock %}
+{% block body %}<form method="post" novalidate data-lock>{{ form.hidden_tag() }}
+{{ field(form.full_name, autocomplete='name') }}{{ field(form.email, autocomplete='email', type='email') }}{{ field(form.phone, hint='10-digit Indian mobile number', autocomplete='tel') }}
+{{ field(form.password, autocomplete='new-password', hint='At least 8 characters with letters and numbers') }}{{ field(form.confirm, autocomplete='new-password') }}
+<button class="btn btn-red w-100" type="submit">Create account</button></form>
+<p class="muted small mt-3 mb-0">By registering you accept the <a href="{{ url_for('main.terms') }}">Terms</a> and <a href="{{ url_for('main.privacy') }}">Privacy Policy</a>. Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>{% endblock %}

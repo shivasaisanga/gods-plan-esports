@@ -1,0 +1,8 @@
+{% extends "dashboard/_layout.html" %}{% from "components/macros.html" import csrf, empty with context %}
+{% block title %}Prize claims{% endblock %}{% block heading %}Prize claims{% endblock %}
+{% block body %}{% if not current_user.identity_verified %}<div class="alert alert-warning rounded-0">Prizes are paid only after identity verification. <a href="{{ url_for('dash.profile') }}">Verify now</a></div>{% endif %}
+{% for d in dists %}<div class="gp-card mb-3"><div class="d-flex justify-content-between flex-wrap gap-2"><div><div class="h5 mb-0">{{ d.tournament.title }} - {{ d.label }}</div><div class="prize fs-4">Rs {{ d.amount }}</div></div><span class="pill align-self-start">{{ d.status.replace('_',' ') }}</span></div>
+{% for c in d.claims %}<div class="muted small mt-2">Claim {{ c.created_at|d }} &middot; UPI {{ c.upi_id }} &middot; {{ c.status.replace('_',' ') }}{% if c.note %} &middot; {{ c.note }}{% endif %}</div>{% endfor %}
+{% if d.status in ['pending','rejected'] %}<form class="d-flex gap-2 mt-3" method="post" data-lock>{{ csrf() }}<input type="hidden" name="distribution_id" value="{{ d.id }}"><input class="form-control" name="upi_id" placeholder="yourname@bank" required aria-label="UPI ID"><button class="btn btn-red">Request payout</button></form>{% endif %}</div>
+{% else %}{{ empty('fa-sack-dollar','No prizes yet','When your team places in a prize position the claim appears here.') }}{% endfor %}
+{% for d in others %}<div class="gp-card mb-2 muted">{{ d.tournament.title }} - {{ d.label }}: your captain ({{ d.registration.user.full_name }}) handles this claim.</div>{% endfor %}{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% set ep = request.endpoint or '' %}
+{% block content %}<div class="container-fluid px-lg-4 section"><div class="row g-4">
+<aside class="col-lg-2"><nav class="gp-card side flat p-2" aria-label="Admin">
+  <div class="kicker px-3 py-2">{{ current_user.admin_role.replace('_',' ')|upper }}</div>
+  {% for label, e, area, icon in admin_nav %}{% if current_user.can(area) %}<a href="{{ url_for(e) }}" class="{{ 'active' if ep == e }}"><i class="fa-solid {{ icon }}"></i>{{ label }}</a>{% endif %}{% endfor %}
+</nav></aside>
+<section class="col-lg-10"><div class="d-flex justify-content-between flex-wrap gap-2 align-items-center mb-3"><h1 class="page-title mb-0">{% block heading %}{% endblock %}</h1><div>{% block head_actions %}{% endblock %}</div></div>{% block body %}{% endblock %}</section></div></div>{% endblock %}

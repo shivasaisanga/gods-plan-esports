@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "components/macros.html" import csrf with context %}
+{% block title %}Contact us{% endblock %}
+{% block content %}<div class="container section" style="max-width:760px"><h1 class="mb-2">Contact us</h1><p class="muted">Questions about a tournament, payment or account? We usually reply within one working day.</p>
+<form class="gp-card" method="post" data-lock>{{ csrf() }}<div class="row g-3">
+<div class="col-md-6"><label class="form-label" for="name">Name</label><input class="form-control" id="name" name="name" required value="{{ current_user.full_name if current_user.is_authenticated }}"></div>
+<div class="col-md-6"><label class="form-label" for="email">Email</label><input class="form-control" type="email" id="email" name="email" required value="{{ current_user.email if current_user.is_authenticated }}"></div>
+<div class="col-12"><label class="form-label" for="subject">Subject</label><input class="form-control" id="subject" name="subject" required maxlength="160"></div>
+<div class="col-12"><label class="form-label" for="message">Message</label><textarea class="form-control" id="message" name="message" rows="6" required minlength="10" maxlength="4000"></textarea></div>
+<div class="col-12"><button class="btn btn-red" type="submit">Send message</button></div></div></form>
+<p class="muted mt-3">Email: {{ get_setting('contact_email') }}</p></div>{% endblock %}

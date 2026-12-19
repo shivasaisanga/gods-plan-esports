@@ -1,0 +1,6 @@
+{% extends "admin/_layout.html" %}{% from "components/macros.html" import chart, csrf with context %}
+{% block title %}Analytics{% endblock %}{% block heading %}Analytics{% endblock %}
+{% block head_actions %}<form class="d-inline" method="post" action="{{ url_for('admin.rankings_snapshot') }}">{{ csrf() }}<button class="btn btn-ghost">Save rankings snapshot</button></form>{% endblock %}
+{% block body %}<div class="row g-4"><div class="col-lg-6"><div class="gp-card"><h2 class="h5">Registrations by tournament</h2>{% if top_t %}{{ chart('a1', {'type':'bar','data':{'labels':top_t|map(attribute=0)|list,'datasets':[{'label':'Confirmed teams','data':top_t|map(attribute=1)|list}]}}) }}{% else %}<p class="muted mb-0">No data.</p>{% endif %}</div></div>
+<div class="col-lg-6"><div class="gp-card"><h2 class="h5">Prize pool by tournament (INR)</h2>{% if prize_by_t %}{{ chart('a2', {'type':'bar','data':{'labels':prize_by_t|map(attribute=0)|list,'datasets':[{'label':'Prize pool','data':prize_by_t|map(attribute=1)|list}]}}) }}{% else %}<p class="muted mb-0">No data.</p>{% endif %}</div></div>
+<div class="col-12"><div class="gp-card"><h2 class="h5">Verified match data</h2><p class="mb-0">{{ results }} verified team results &middot; {{ total_kills }} kills recorded. Kill data comes from organizer-verified results, not in-game telemetry.</p></div></div></div>{% endblock %}

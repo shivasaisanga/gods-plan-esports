@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Verify certificate{% endblock %}
+{% block content %}<div class="container section" style="max-width:640px"><div class="gp-card text-center">
+{% if cert %}<i class="fa-solid fa-circle-check fs-1" style="color:var(--good)"></i><h1 class="h3 mt-3">Certificate verified</h1><p class="muted mb-1">{{ cert.title }} awarded to</p><p class="h4">{{ cert.user.full_name }}</p><p class="muted">for <b>{{ cert.tournament.title }}</b><br>Code {{ cert.code }}</p>
+{% else %}<i class="fa-solid fa-circle-xmark fs-1" style="color:var(--red)"></i><h1 class="h3 mt-3">Not found</h1><p class="muted">No certificate matches code {{ code }}.</p>{% endif %}</div></div>{% endblock %}

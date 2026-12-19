@@ -1,0 +1,3 @@
+{% extends "auth/_shell.html" %}{% from "components/macros.html" import field with context %}
+{% block title %}Forgot password{% endblock %}{% block kicker %}ACCOUNT RECOVERY{% endblock %}{% block heading %}Reset your password{% endblock %}
+{% block body %}<form method="post" novalidate data-lock>{{ form.hidden_tag() }}{{ field(form.email, type='email') }}<button class="btn btn-red w-100" type="submit">Email me a reset link</button></form>{% endblock %}

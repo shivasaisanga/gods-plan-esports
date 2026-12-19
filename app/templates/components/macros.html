@@ -1,0 +1,47 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro status_badge(t) %}<span class="status-badge {{ t.status }}">{{ t.status_label }}</span>{% endmacro %}
+
+{% macro avatar(u, cls='') %}{% if u.photo_url %}<img class="avatar {{ cls }}" src="{{ url_for('static', filename=u.photo_url) }}" alt="{{ u.full_name }}">{% else %}<span class="avatar {{ cls }}" aria-hidden="true">{{ u.full_name[:1]|upper }}</span>{% endif %}{% endmacro %}
+
+{% macro t_card(t) %}
+<article class="gp-card hover t-card">
+  <div class="t-banner" {% if t.banner %}style="background-image:url('{{ url_for('static', filename=t.banner) }}')"{% endif %}>
+    <div class="d-flex justify-content-between w-100 align-items-end">
+      {{ status_badge(t) }}<span class="pill">{{ t.mode_label }}{% if t.match_format %} &middot; {{ t.match_format }}{% endif %}</span>
+    </div>
+  </div>
+  <div class="t-body">
+    <h3 class="h5 mb-0"><a href="{{ url_for('main.tournament_detail', slug=t.slug) }}" class="text-reset stretched-link">{{ t.title }}</a></h3>
+    <div class="t-meta">
+      <div><small>Prize pool</small><b class="prize">{{ t.prize_pool|inr }}</b></div>
+      <div><small>Entry</small><b>{{ 'Free' if not t.is_paid else t.entry_fee|inr }}</b></div>
+    </div>
+    {% set left = t.slots_left %}
+    <div><div class="d-flex justify-content-between small muted mb-1"><span>{{ t.max_slots - left }}/{{ t.max_slots }} slots</span><span>{{ 'Full' if left == 0 else left ~ ' left' }}</span></div>
+      <div class="slotbar"><span style="width:{{ ((t.max_slots - left) * 100 / t.max_slots)|round }}%"></span></div></div>
+    <div class="small muted mt-auto"><i class="fa-regular fa-clock me-1"></i><span data-utc="{{ t.starts_at|iso }}">{{ t.starts_at|dt }}</span></div>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro paginate(p, endpoint) %}
+{% if p.pages > 1 %}<nav aria-label="Pages"><ul class="pagination justify-content-center mt-4">
+  {% for n in p.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+    {% if n %}<li class="page-item {{ 'active' if n == p.page }}"><a class="page-link" href="{{ url_for(endpoint, page=n, **kwargs) }}">{{ n }}</a></li>
+    {% else %}<li class="page-item disabled"><span class="page-link">&hellip;</span></li>{% endif %}
+  {% endfor %}</ul></nav>{% endif %}
+{% endmacro %}
+
+{% macro field(f, hint='') %}
+<div class="mb-3"><label class="form-label" for="{{ f.id }}">{{ f.label.text }}</label>
+  {{ f(class_='form-control' ~ (' is-invalid' if f.errors else ''), **kwargs) }}
+  {% for e in f.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+  {% if hint %}<div class="form-text muted">{{ hint }}</div>{% endif %}</div>
+{% endmacro %}
+
+{% macro empty(icon, title, text) %}
+<div class="gp-card text-center py-5"><i class="fa-solid {{ icon }} fs-1 mb-3" style="color:var(--violet-2)"></i><h3 class="h5">{{ title }}</h3><p class="muted mb-0">{{ text }}</p></div>
+{% endmacro %}
+
+{% macro chart(id, cfg) %}<div style="height:280px"><canvas data-chart="{{ id }}" aria-label="chart"></canvas></div><script type="application/json" id="{{ id }}">{{ cfg|tojson }}</script>{% endmacro %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import t_card, avatar, empty with context %}
+{% block title %}PLAY. COMPETE. CONQUER.{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container"><div class="row align-items-center g-5">
+    <div class="col-lg-7">
+      <span class="live-pill hero-anim {{ '' if live else 'idle' }}"><i></i>{{ (live|length ~ ' LIVE NOW') if live else 'NEXT DROP LOADING' }}</span>
+      <h1 class="hero-title hero-anim">Gods Plan<br><span class="accent">Esports</span></h1>
+      <p class="hero-sub hero-anim">PLAY. COMPETE. CONQUER.</p>
+      <p class="lead muted hero-anim" style="max-width:34rem">Verified BGMI tournaments with transparent scoring, secure entry payments and prizes paid to real winners.</p>
+      <div class="d-flex flex-wrap gap-3 mt-4 hero-anim">
+        <a class="btn btn-red btn-lg" href="{{ url_for('main.tournaments') }}">Explore tournaments</a>
+        {% if not current_user.is_authenticated %}<a class="btn btn-ghost btn-lg" href="{{ url_for('auth.register') }}">Register now</a>{% else %}<a class="btn btn-ghost btn-lg" href="{{ url_for('dash.overview') }}">My dashboard</a>{% endif %}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="lobby">
+        {% if next_up %}
+        <div class="kicker mb-2">NEXT LOBBY</div>
+        <h2 class="h4">{{ next_up.title }}</h2>
+        <p class="muted mb-3">{{ next_up.mode_label }} &middot; {{ next_up.prize_pool|inr }} prize pool &middot; {{ 'Free entry' if not next_up.is_paid else next_up.entry_fee|inr ~ ' entry' }}</p>
+        <div class="countdown mb-3" data-countdown="{{ next_up.starts_at|iso }}" data-done="Underway"></div>
+        <a class="btn btn-red w-100" href="{{ url_for('main.tournament_detail', slug=next_up.slug) }}">{{ 'Join tournament' if next_up.registration_is_open else 'View details' }}</a>
+        {% else %}
+        <div class="kicker mb-2">NEXT LOBBY</div><h2 class="h4">No tournament scheduled</h2><p class="muted mb-0">New lobbies are announced here as soon as organizers publish them.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="container" style="margin-top:-1rem">
+  <div class="row g-3">
+    {% for lbl, val, pre in [('Registered players', stats.players, ''), ('Active teams', stats.teams, ''), ('Tournaments', stats.tournaments, ''), ('Prize money paid', stats.prize_paid, 'Rs ')] %}
+    <div class="col-6 col-lg-3"><div class="gp-card stat"><div class="num" data-count="{{ val }}" data-prefix="{{ pre }}">{{ pre }}{{ val }}</div><div class="lbl">{{ lbl }}</div></div></div>{% endfor %}
+  </div>
+</section>
+
+{% if featured %}
+<section class="section container"><div class="section-head"><div><div class="kicker">FEATURED</div><h2>Headline tournaments</h2></div></div>
+  <div class="row g-4">{% for t in featured %}<div class="col-md-6 col-lg-4">{{ t_card(t) }}</div>{% endfor %}</div></section>{% endif %}
+
+<section class="section container"><div class="section-head"><div><div class="kicker">OPEN LOBBIES</div><h2>Upcoming tournaments</h2></div><a href="{{ url_for('main.tournaments') }}">View all &rarr;</a></div>
+  {% if upcoming %}<div class="row g-4">{% for t in upcoming %}<div class="col-md-6 col-lg-4">{{ t_card(t) }}</div>{% endfor %}</div>
+  {% else %}{{ empty('fa-calendar-plus', 'Nothing scheduled yet', 'Organizers publish new tournaments regularly. Check back soon or create your team now.') }}{% endif %}</section>
+
+{% if live %}<section class="section container pt-0"><div class="section-head"><div><div class="kicker">IN PROGRESS</div><h2>Ongoing now</h2></div></div>
+  <div class="row g-4">{% for t in live %}<div class="col-md-6 col-lg-4">{{ t_card(t) }}</div>{% endfor %}</div></section>{% endif %}
+
+<section class="section container pt-0">
+  <div class="row g-4">
+    <div class="col-lg-7"><div class="gp-card h-100">
+      <div class="section-head"><div><div class="kicker">LIVE LEADERBOARD</div><h2 class="h3">{{ live_t.title if live_t else 'Leaderboard' }}</h2></div>{% if live_t %}<a href="{{ url_for('lb.tournament', tid=live_t.id) }}">Full table &rarr;</a>{% endif %}</div>
+      {% if live_board %}<div class="table-wrap"><table class="gp-table"><thead><tr><th>#</th><th>Team</th><th>Kills</th><th>Pts</th></tr></thead><tbody>
+        {% for r in live_board %}<tr class="top{{ r.rank }}"><td class="rank">{{ r.rank }}</td><td>{{ r.name }}</td><td class="num">{{ r.kills }}</td><td class="num"><b>{{ '%g'|format(r.total) }}</b></td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<p class="muted mb-0">Points appear here after organizers verify match results.</p>{% endif %}</div></div>
+    <div class="col-lg-5"><div class="gp-card h-100"><div class="kicker">LIVE ACTIVITY</div><h2 class="h3 mb-3">Right now</h2>
+      <div id="liveFeed"><div class="skeleton mb-3"></div><div class="skeleton mb-3"></div><div class="skeleton mb-3"></div></div></div></div>
+  </div>
+</section>
+
+<section class="section container pt-0"><div class="section-head"><div><div class="kicker">HOW IT WORKS</div><h2>From signup to prize</h2></div></div>
+  <div class="row g-4">
+    {% for n, t, d in [('01','Create your profile','Verify your email and link your BGMI Character ID.'),('02','Build your squad','Create a team, invite players, assign your roster.'),('03','Register and pay','Pick a tournament. Paid entries are confirmed only after Razorpay verifies the payment.'),('04','Compete and claim','Room credentials unlock for verified teams. Points update when results are approved, then claim prizes by UPI.')] %}
+    <div class="col-md-6 col-lg-3"><div class="step"><div class="n">{{ n }}</div><div><h3 class="h5">{{ t }}</h3><p class="muted mb-0">{{ d }}</p></div></div></div>{% endfor %}
+  </div></section>
+
+<section class="section container pt-0"><div class="row g-4">
+  <div class="col-lg-6"><div class="section-head"><div><div class="kicker">FEATURED TEAMS</div><h2 class="h3">Top teams</h2></div><a href="{{ url_for('main.teams') }}">All teams &rarr;</a></div>
+    {% if top_teams %}<div class="row g-3">{% for s in top_teams %}<div class="col-6"><a class="gp-card hover d-block text-reset" href="{{ url_for('main.team_profile', code=s.team.code) }}"><div class="fw-bold">{{ s.team.name }}</div><div class="muted small">{{ '%g'|format(s.points) }} pts &middot; {{ s.wins }} wins</div></a></div>{% endfor %}</div>
+    {% else %}<p class="muted">Team rankings appear after the first verified results.</p>{% endif %}</div>
+  <div class="col-lg-6"><div class="section-head"><div><div class="kicker">TOP PLAYERS</div><h2 class="h3">Leading fraggers</h2></div><a href="{{ url_for('main.players') }}">All players &rarr;</a></div>
+    {% if top_players %}<div class="gp-card">{% for s in top_players %}<div class="d-flex align-items-center gap-3 py-2 {{ 'border-top' if not loop.first }}" style="border-color:var(--line)!important">
+      {{ avatar(s.user) }}<a class="text-reset flex-grow-1" href="{{ url_for('main.player_profile', player_id=s.user.player_id) }}"><b>{{ s.user.bgmi_name or s.user.full_name }}</b></a><span class="muted small">{{ s.kills }} kills</span><b class="num">{{ '%g'|format(s.points) }}</b></div>{% endfor %}</div>
+    {% else %}<p class="muted">Player rankings appear after the first verified results.</p>{% endif %}</div>
+</div></section>
+
+{% if completed %}<section class="section container pt-0"><div class="section-head"><div><div class="kicker">RECENT WINNERS</div><h2>Champions</h2></div><a href="{{ url_for('main.hall_of_fame') }}">Hall of Fame &rarr;</a></div>
+  <div class="row g-3">{% for t in completed %}<div class="col-md-6 col-lg-3"><div class="gp-card"><div class="muted small">{{ t.title }}</div><div class="h5 mb-1"><i class="fa-solid fa-crown me-2" style="color:#ffd24a"></i>{{ t.winner_registration.display_name if t.winner_registration else 'TBA' }}</div><div class="muted small">{{ t.prize_pool|inr }} prize pool</div></div></div>{% endfor %}</div></section>{% endif %}
+
+<section class="section container pt-0"><div class="row g-4">
+  <div class="col-lg-7"><div class="section-head"><div><div class="kicker">NEWS</div><h2 class="h3">Latest announcements</h2></div><a href="{{ url_for('main.announcements') }}">More &rarr;</a></div>
+    {% for a in announcements %}<div class="gp-card mb-3"><div class="d-flex justify-content-between"><h3 class="h6 mb-1">{% if a.pinned %}<i class="fa-solid fa-thumbtack me-2" style="color:var(--red)"></i>{% endif %}{{ a.title }}</h3><span class="muted small">{{ a.created_at|d }}</span></div><p class="muted mb-0">{{ a.body|truncate(180) }}</p></div>
+    {% else %}<p class="muted">No announcements yet.</p>{% endfor %}</div>
+  <div class="col-lg-5"><div class="gp-card h-100"><div class="kicker">COMMUNITY</div><h2 class="h3">Join the arena</h2><p class="muted">Find squadmates, follow rankings and get match alerts. Your profile, stats and certificates live in one place.</p>
+    <div class="d-grid gap-2">{% if get_setting('discord_invite') %}<a class="btn btn-violet" href="{{ get_setting('discord_invite') }}" rel="noopener"><i class="fa-brands fa-discord me-2"></i>Join our Discord</a>{% endif %}<a class="btn btn-ghost" href="{{ url_for('main.clans') }}">Browse clans</a><a class="btn btn-ghost" href="{{ url_for('main.support') }}">Get support</a></div></div></div>
+</div></section>
+{% endblock %}

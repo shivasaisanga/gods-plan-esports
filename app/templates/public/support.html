@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Support{% endblock %}
+{% block content %}<div class="container section" style="max-width:860px"><h1 class="mb-4">Support centre</h1>
+<div class="accordion mb-4" id="faq">
+{% for q, a in [('I did not receive my OTP email','Check spam, then use Resend on the verification page (one code per minute). Codes expire in 10 minutes and allow 5 attempts.'),
+('My payment was deducted but my slot is not confirmed','Do not pay again. Confirmation can take a minute while Razorpay notifies us. If it is still pending after 15 minutes, open a support ticket with your payment ID. Unmatched payments are refunded.'),
+('When do I get the room ID and password?','Only teams with a confirmed, payment-verified registration see them, on the match page, once the organizer opens the room. They are never posted publicly.'),
+('My result is wrong','Open the match page and file a report with evidence. Admins can correct results, and every change is audit-logged.'),
+('How do I claim a prize?','Open Dashboard > Prize claims after winners are published. Submit your UPI ID, complete identity verification and wait for approval. We never pay without verification.'),
+('Can I change my BGMI ID?','Yes, unless you are on an active tournament roster. IDs must be unique across the platform.')] %}
+<div class="accordion-item" style="background:var(--card);border-color:var(--line);border-radius:0"><h2 class="accordion-header"><button class="accordion-button collapsed" style="background:transparent;color:var(--text);border-radius:0" data-bs-toggle="collapse" data-bs-target="#f{{ loop.index }}">{{ q }}</button></h2>
+<div id="f{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body muted">{{ a }}</div></div></div>{% endfor %}</div>
+<div class="gp-card"><h2 class="h5">Still stuck?</h2><p class="muted">{% if current_user.is_authenticated %}Open a ticket from your dashboard and track the reply.{% else %}Log in to open a ticket, or use the contact form.{% endif %}</p>
+<a class="btn btn-red" href="{{ url_for('dash.tickets') if current_user.is_authenticated else url_for('main.contact') }}">{{ 'My tickets' if current_user.is_authenticated else 'Contact us' }}</a></div></div>{% endblock %}

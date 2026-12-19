@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Rankings {{ period }}{% endblock %}
+{% block content %}<div class="container section"><h1 class="mb-3">Rankings snapshot: {{ period }}</h1><div class="gp-card"><table class="gp-table"><thead><tr><th>#</th><th>{{ scope|title }}</th><th>Points</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="rank">{{ r.rank }}</td><td>{{ r.entity.name if scope == 'team' else (r.entity.bgmi_name or r.entity.full_name) }}</td><td>{{ '%g'|format(r.points) }}</td></tr>{% else %}<tr><td colspan="3" class="muted">No data.</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

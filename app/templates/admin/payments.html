@@ -1,0 +1,4 @@
+{% extends "admin/table.html" %}
+{% block body %}<div class="row g-3 mb-3">{% for l, v in [('Gross', 'Rs ' ~ '{:,.0f}'.format(summary.gross)), ('Refunded', 'Rs ' ~ '{:,.0f}'.format(summary.refunded)), ('Net revenue', 'Rs ' ~ '{:,.0f}'.format(summary.net)), ('Successful', summary.ok), ('Failed', summary.failed), ('Pending', summary.pending)] %}<div class="col-6 col-md-2"><div class="gp-card stat"><div class="num" style="font-size:1.4rem">{{ v }}</div><div class="lbl">{{ l }}</div></div></div>{% endfor %}</div>
+<div class="gp-card mb-3"><h2 class="h6">Revenue by tournament</h2>{% for n, a, c in summary.per_t %}<div class="d-flex justify-content-between py-1 small"><span>{{ n }} ({{ c }})</span><b>Rs {{ '{:,.0f}'.format(a) }}</b></div>{% else %}<span class="muted">No paid entries yet.</span>{% endfor %}<a class="btn btn-ghost btn-sm mt-2" href="{{ url_for('admin.report_csv', kind='payments') }}">Download payments CSV</a></div>
+{{ super() }}{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "components/macros.html" import csrf with context %}
+{% block title %}Register - {{ t.title }}{% endblock %}
+{% block content %}<div class="container section" style="max-width:760px"><div class="gp-card"><div class="kicker">REGISTRATION</div><h1 class="h2">{{ t.title }}</h1>
+<p class="muted">{{ t.mode_label }} &middot; {{ 'Free entry' if not t.is_paid else (t.entry_fee|inr ~ ' entry fee') }} &middot; {{ t.slots_left }} slots left</p>
+{% if not current_user.bgmi_id %}<div class="alert alert-warning rounded-0">Add your BGMI Character ID first. <a href="{{ url_for('dash.profile') }}">Open profile</a></div>
+{% elif t.team_size > 1 and not team %}<div class="alert alert-warning rounded-0">{{ t.mode_label }} tournaments need a team. <a href="{{ url_for('teams.create') }}">Create a team</a> or <a href="{{ url_for('dash.my_team') }}">join one</a>.</div>
+{% elif t.team_size > 1 and team.captain_id != current_user.id %}<div class="alert alert-warning rounded-0">Only the captain of {{ team.name }} can register the team.</div>
+{% else %}
+<form method="post" data-lock>{{ csrf() }}
+{% if t.team_size > 1 %}<h2 class="h5 mt-3">Choose exactly {{ t.team_size }} players for {{ team.name }}</h2>
+{% for m in team.members %}<label class="gp-card flat d-flex gap-3 align-items-center mb-2" style="cursor:pointer"><input class="form-check-input mt-0" type="checkbox" name="players" value="{{ m.user_id }}" {{ 'checked' if m.user_id == current_user.id }}><span class="flex-grow-1"><b>{{ m.user.full_name }}</b> <span class="muted small">BGMI {{ m.user.bgmi_name or '-' }} / {{ m.user.bgmi_id or 'ID missing' }}</span></span><span class="pill">{{ m.role }}</span></label>{% endfor %}
+{% else %}<p>You will play as <b>{{ current_user.bgmi_name or current_user.full_name }}</b> (BGMI ID {{ current_user.bgmi_id }}).</p>{% endif %}
+{% if t.is_paid %}<div class="alert alert-info rounded-0 mt-3">A slot is reserved for 10 minutes while you pay {{ t.entry_fee|inr }} securely via Razorpay. Your entry is confirmed only after the payment is verified.</div>{% endif %}
+<p class="muted small">By registering you agree to the <a href="{{ url_for('main.rules') }}">rules</a>. Players must not be on another roster in this tournament or in overlapping tournaments.</p>
+<button class="btn btn-red btn-lg" type="submit">{{ 'Reserve slot & pay ' ~ (t.entry_fee|inr) if t.is_paid else 'Confirm free registration' }}</button></form>{% endif %}</div></div>{% endblock %}

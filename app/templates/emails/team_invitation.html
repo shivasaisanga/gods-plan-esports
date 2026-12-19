@@ -1,0 +1,1 @@
+{% extends "emails/base.html" %}{% block body %}<h2 style="margin-top:0">Team invitation</h2><p><b>{{ inviter.full_name }}</b> invited you to join <b>{{ team.name }}</b>.</p><p><a href="{{ base_url }}/dashboard/team" style="background:#ff2d4a;color:#fff;padding:12px 22px;text-decoration:none;display:inline-block">Review invitation</a></p>{% endblock %}

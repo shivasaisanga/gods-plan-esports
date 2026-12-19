@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% from "components/macros.html" import empty with context %}
+{% block title %}Clans{% endblock %}
+{% block content %}<div class="container section"><div class="section-head"><div><div class="kicker">ORGANISATIONS</div><h1 class="mb-0">Clans</h1></div></div>
+{% if clans %}<div class="row g-3">{% for c in clans %}<div class="col-md-6 col-lg-4"><a class="gp-card hover d-block text-reset" href="{{ url_for('main.clan_detail', clan_id=c.id) }}"><div class="h5 mb-1">[{{ c.tag }}] {{ c.name }}</div><div class="muted small">{{ c.members|length }} members &middot; owner {{ c.owner.full_name }}</div></a></div>{% endfor %}</div>{% else %}{{ empty('fa-shield-halved','No clans yet','Team captains can found a clan from their team page.') }}{% endif %}</div>{% endblock %}

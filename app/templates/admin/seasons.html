@@ -1,0 +1,4 @@
+{% extends "admin/_layout.html" %}{% from "components/macros.html" import csrf with context %}
+{% block title %}Seasons{% endblock %}{% block heading %}Seasons{% endblock %}
+{% block body %}<form class="gp-card mb-4 d-flex gap-2" method="post">{{ csrf() }}<input type="hidden" name="action" value="create"><input class="form-control" name="name" placeholder="Season name" required><button class="btn btn-red">Create</button></form>
+<div class="gp-card">{% for s in items %}<div class="d-flex justify-content-between align-items-center py-2"><span>{{ s.name }} {% if s.active %}<span class="status-badge registration_open">active</span>{% endif %}</span>{% if not s.active %}<form method="post">{{ csrf() }}<input type="hidden" name="action" value="activate"><input type="hidden" name="id" value="{{ s.id }}"><button class="btn btn-ghost btn-sm">Make active</button></form>{% endif %}</div>{% endfor %}</div>{% endblock %}

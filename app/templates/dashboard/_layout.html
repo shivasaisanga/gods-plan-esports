@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% set ep = request.endpoint or '' %}
+{% block content %}<div class="container section"><div class="row g-4">
+  <aside class="col-lg-3"><nav class="gp-card side flat p-2" aria-label="Dashboard">
+    {% for label, e, icon in [('Overview','dash.overview','fa-gauge'),('My profile','dash.profile','fa-user'),('My team','dash.my_team','fa-people-group'),('My tournaments','dash.my_tournaments','fa-trophy'),('Match history','dash.match_history','fa-clock-rotate-left'),('My statistics','dash.stats','fa-chart-line'),('Achievements','dash.achievements','fa-medal'),('Notifications','dash.notifications','fa-bell'),('Payment history','dash.payments','fa-credit-card'),('Certificates','dash.certificates','fa-certificate'),('Referral rewards','dash.referrals','fa-gift'),('Prize claims','dash.prizes','fa-sack-dollar'),('Support tickets','dash.tickets','fa-headset'),('Account settings','dash.settings','fa-gear')] %}
+    <a href="{{ url_for(e) }}" class="{{ 'active' if ep == e }}"><i class="fa-solid {{ icon }}"></i>{{ label }}{% if e == 'dash.notifications' and unread_count %}<span class="count">{{ unread_count }}</span>{% endif %}</a>{% endfor %}
+  </nav></aside>
+  <section class="col-lg-9"><h1 class="page-title">{% block heading %}{% endblock %}</h1>{% block body %}{% endblock %}</section></div></div>{% endblock %}

@@ -1,0 +1,19 @@
+<footer class="gp-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4"><div class="brand-text mb-2">GODS PLAN<small>ESPORTS</small></div>
+        <p class="muted">{{ tagline }} Organizer-verified BGMI tournaments with transparent scoring and secure payments.</p>
+        <div class="d-flex gap-3 fs-5">
+          {% if get_setting('discord_invite') %}<a href="{{ get_setting('discord_invite') }}" rel="noopener" aria-label="Discord"><i class="fa-brands fa-discord"></i></a>{% endif %}
+          {% if get_setting('instagram_url') %}<a href="{{ get_setting('instagram_url') }}" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>{% endif %}
+          {% if get_setting('youtube_url') %}<a href="{{ get_setting('youtube_url') }}" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>{% endif %}
+        </div></div>
+      <div class="col-6 col-lg-2"><h6>Compete</h6><a href="{{ url_for('main.tournaments') }}">Tournaments</a><a href="{{ url_for('main.leaderboards') }}">Leaderboards</a><a href="{{ url_for('main.teams') }}">Teams</a><a href="{{ url_for('main.clans') }}">Clans</a></div>
+      <div class="col-6 col-lg-2"><h6>Community</h6><a href="{{ url_for('main.hall_of_fame') }}">Hall of Fame</a><a href="{{ url_for('main.season_rankings') }}">Season rankings</a><a href="{{ url_for('main.announcements') }}">Announcements</a><a href="{{ url_for('main.compare_players') }}">Compare players</a></div>
+      <div class="col-6 col-lg-2"><h6>Help</h6><a href="{{ url_for('main.rules') }}">Rules</a><a href="{{ url_for('main.support') }}">Support</a><a href="{{ url_for('main.contact') }}">Contact us</a><a href="{{ url_for('main.about') }}">About us</a></div>
+      <div class="col-6 col-lg-2"><h6>Legal</h6><a href="{{ url_for('main.privacy') }}">Privacy policy</a><a href="{{ url_for('main.terms') }}">Terms</a><a href="{{ url_for('main.refund_policy') }}">Refund policy</a></div>
+    </div>
+    <hr style="border-color:var(--line)">
+    <p class="muted small mb-0">&copy; {{ now.year }} {{ site_name }}. Independent esports organizer. Not affiliated with, endorsed by, or sponsored by KRAFTON or Battlegrounds Mobile India. BGMI is a trademark of its owner.</p>
+  </div>
+</footer>

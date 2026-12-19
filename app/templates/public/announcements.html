@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% from "components/macros.html" import paginate, empty with context %}
+{% block title %}Announcements{% endblock %}
+{% block content %}<div class="container section" style="max-width:860px"><h1 class="mb-4">Announcements</h1>
+{% for a in pager.items %}<div class="gp-card mb-3"><div class="d-flex justify-content-between"><h2 class="h5">{% if a.pinned %}<i class="fa-solid fa-thumbtack me-2" style="color:var(--red)"></i>{% endif %}{{ a.title }}</h2><span class="muted small">{{ a.created_at|d }}</span></div><p class="muted mb-0" style="white-space:pre-line">{{ a.body }}</p></div>
+{% else %}{{ empty('fa-bullhorn','Quiet for now','Announcements will appear here.') }}{% endfor %}{{ paginate(pager, 'main.announcements') }}</div>{% endblock %}

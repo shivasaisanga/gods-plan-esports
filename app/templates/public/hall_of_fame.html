@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "components/macros.html" import avatar, empty with context %}
+{% block title %}Hall of Fame{% endblock %}
+{% block content %}<div class="container section">
+  <div class="section-head"><div><div class="kicker">LEGENDS</div><h1 class="mb-0">Hall of Fame</h1></div></div>
+  {% if mvp_month %}<div class="gp-card mb-4 d-flex gap-4 align-items-center flex-wrap">{{ avatar(mvp_month[0], 'lg') }}<div><div class="kicker">MVP OF THE MONTH</div><h2 class="h3 mb-1"><a class="text-reset" href="{{ url_for('main.player_profile', player_id=mvp_month[0].player_id) }}">{{ mvp_month[0].bgmi_name or mvp_month[0].full_name }}</a></h2><div class="muted">{{ mvp_month[1] }} MVP award{{ 's' if mvp_month[1] != 1 }} this month</div></div></div>{% endif %}
+  <h2 class="h4 mb-3">Previous champions</h2>
+  {% if champs %}<div class="row g-3 mb-5">{% for t in champs %}<div class="col-md-6 col-lg-4"><div class="gp-card"><div class="muted small">{{ t.completed_at|d }} &middot; {{ t.mode_label }}</div><a class="h5 d-block" href="{{ url_for('main.tournament_detail', slug=t.slug) }}">{{ t.title }}</a>
+    <div class="mt-2"><i class="fa-solid fa-crown me-2" style="color:#ffd24a"></i><b>{{ t.winner_registration.display_name }}</b></div><div class="muted small">{{ t.prize_pool|inr }} prize pool</div></div></div>{% endfor %}</div>
+  {% else %}<div class="mb-5">{{ empty('fa-crown','No champions yet','The first completed tournament will be immortalised here.') }}</div>{% endif %}
+  <h2 class="h4 mb-3">Most decorated players</h2>
+  <div class="gp-card">{% for s in legends %}<div class="d-flex align-items-center gap-3 py-2">{{ avatar(s.user) }}<a class="text-reset flex-grow-1" href="{{ url_for('main.player_profile', player_id=s.user.player_id) }}"><b>{{ s.user.bgmi_name or s.user.full_name }}</b></a><span class="muted">{{ s.wins }} wins</span><b>{{ '%g'|format(s.points) }} pts</b></div>{% else %}<p class="muted mb-0">Legends are made after verified results.</p>{% endfor %}</div></div>{% endblock %}

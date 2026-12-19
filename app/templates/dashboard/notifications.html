@@ -1,0 +1,6 @@
+{% extends "dashboard/_layout.html" %}{% from "components/macros.html" import csrf, paginate, empty with context %}
+{% block title %}Notifications{% endblock %}{% block heading %}Notifications{% endblock %}
+{% block body %}<form method="post" action="{{ url_for('dash.read_all') }}" class="mb-3">{{ csrf() }}<button class="btn btn-ghost btn-sm">Mark all as read</button></form>
+{% for n in pager.items %}<div class="gp-card mb-2 d-flex justify-content-between gap-3 {{ '' if n.read else 'border-danger' }}"><div><div class="{{ 'fw-bold' if not n.read }}">{{ n.title }}</div><div class="muted small">{{ n.body }}</div><div class="muted small">{{ n.created_at|dt }}</div></div>
+<div class="d-flex flex-column gap-1">{% if n.link %}<a class="btn btn-ghost btn-sm" href="{{ n.link }}">Open</a>{% endif %}{% if not n.read %}<form method="post" action="{{ url_for('dash.read_notification', nid=n.id) }}">{{ csrf() }}<button class="btn btn-ghost btn-sm">Mark read</button></form>{% endif %}</div></div>
+{% else %}{{ empty('fa-bell','All quiet','Notifications about registrations, matches and prizes show up here.') }}{% endfor %}{{ paginate(pager, 'dash.notifications') }}{% endblock %}

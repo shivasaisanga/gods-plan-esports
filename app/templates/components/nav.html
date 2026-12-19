@@ -1,0 +1,39 @@
+{% set ep = request.endpoint or '' %}
+<header class="gp-nav">
+  <nav class="navbar navbar-expand-lg" aria-label="Main">
+    <div class="container">
+      <a class="navbar-brand" href="{{ url_for('main.home') }}">
+        <img class="brand-mark" src="{{ url_for('static', filename='images/logo.svg') }}" alt="">
+        <span class="brand-text">GODS PLAN<small>ESPORTS</small></span>
+      </a>
+      <button class="icon-btn d-lg-none" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav mx-lg-auto">
+          {% for label, e in [('Tournaments','main.tournaments'),('Leaderboards','main.leaderboards'),('Teams','main.teams'),('Players','main.players'),('Hall of Fame','main.hall_of_fame'),('Rankings','main.season_rankings')] %}
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep == e }}" href="{{ url_for(e) }}">{{ label }}</a></li>{% endfor %}
+        </ul>
+        <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+          <button class="btn btn-ghost btn-sm d-none" id="installBtn"><i class="fa-solid fa-download me-1"></i>Install</button>
+          <button class="icon-btn" id="themeToggle" aria-label="Toggle theme"></button>
+          {% if current_user.is_authenticated %}
+            <a class="icon-btn position-relative" href="{{ url_for('dash.notifications') }}" aria-label="Notifications"><i class="fa-solid fa-bell"></i>{% if unread_count %}<span class="badge-dot">{{ unread_count if unread_count < 100 else '99+' }}</span>{% endif %}</a>
+            <div class="dropdown">
+              <button class="btn btn-ghost btn-sm dropdown-toggle" data-bs-toggle="dropdown">{{ current_user.full_name.split(' ')[0] }}</button>
+              <ul class="dropdown-menu dropdown-menu-end" style="border-radius:0">
+                <li><a class="dropdown-item" href="{{ url_for('dash.overview') }}">Dashboard</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('dash.my_tournaments') }}">My tournaments</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('dash.my_team') }}">My team</a></li>
+                {% if current_user.is_admin %}<li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}">Admin panel</a></li>{% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li><form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="dropdown-item">Log out</button></form></li>
+              </ul>
+            </div>
+          {% else %}
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.login') }}">Log in</a>
+            <a class="btn btn-red btn-sm" href="{{ url_for('auth.register') }}">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>

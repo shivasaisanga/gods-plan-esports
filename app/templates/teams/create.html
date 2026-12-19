@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% from "components/macros.html" import csrf with context %}
+{% block title %}Create team{% endblock %}
+{% block content %}<div class="container section" style="max-width:640px"><div class="gp-card"><div class="kicker">NEW SQUAD</div><h1 class="h2 mb-3">Create your team</h1>
+<form method="post" enctype="multipart/form-data" data-lock>{{ csrf() }}<label class="form-label" for="name">Team name</label><input class="form-control mb-3" id="name" name="name" required minlength="3" maxlength="40">
+<label class="form-label" for="description">Description</label><textarea class="form-control mb-3" id="description" name="description" rows="3" maxlength="500"></textarea>
+<label class="form-label" for="logo">Logo (optional)</label><input class="form-control mb-3" type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/webp"><button class="btn btn-red">Create team</button></form></div></div>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "admin/_layout.html" %}{% from "components/macros.html" import chart with context %}
+{% block title %}Admin{% endblock %}{% block heading %}Admin overview{% endblock %}
+{% block body %}<div class="row g-3 mb-4">{% for label, val, icon, e in cards %}<div class="col-6 col-md-4 col-xl-3"><a class="gp-card hover admin-card" href="{{ url_for(e) }}"><i class="fa-solid {{ icon }}" style="color:var(--red)"></i><div class="v mt-1">{{ val }}</div><div class="muted small">{{ label }}</div></a></div>{% endfor %}</div>
+{% if current_user.can('analytics') %}<div class="gp-card mb-4"><h2 class="h5">Last 14 days</h2><div style="height:300px"><canvas data-chart-url="{{ url_for('api.admin_charts') }}" aria-label="Activity chart"></canvas></div></div>{% endif %}
+<div class="gp-card"><h2 class="h5">Recent admin activity</h2>{% for l in recent %}<div class="py-1 small"><span class="muted">{{ l.created_at|dt('%d %b %H:%M') }}</span> {{ l.admin.full_name if l.admin else 'system' }} &middot; <b>{{ l.action }}</b></div>{% else %}<p class="muted mb-0">No activity yet.</p>{% endfor %}</div>{% endblock %}

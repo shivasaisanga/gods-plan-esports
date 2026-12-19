@@ -1,0 +1,12 @@
+{% extends "admin/_layout.html" %}{% from "components/macros.html" import csrf with context %}
+{% block title %}{{ title }}{% endblock %}{% block heading %}{{ title }}{% endblock %}
+{% block head_actions %}{% for a in head_actions %}<a class="btn btn-red" href="{{ a.href }}">{{ a.label }}</a> {% endfor %}{% if back %}<a class="btn btn-ghost" href="{{ back }}">Back</a>{% endif %}{% endblock %}
+{% block body %}
+{% if filters %}<form class="gp-card flat mb-3" method="get"><div class="row g-2 align-items-end">{% for f in filters %}<div class="col-md-3"><label class="form-label" for="f_{{ f.name }}">{{ f.label }}</label>
+{% if f.options %}<select class="form-select" id="f_{{ f.name }}" name="{{ f.name }}">{% for o in f.options %}{% set ov = o[0] if o is not string else o %}{% set ol = o[1] if o is not string else (o.replace('_',' ').title() if o else 'All') %}<option value="{{ ov }}" {{ 'selected' if ov == f.value }}>{{ ol }}</option>{% endfor %}</select>{% else %}<input class="form-control" id="f_{{ f.name }}" name="{{ f.name }}" value="{{ f.value }}">{% endif %}</div>{% endfor %}<div class="col-md-2"><button class="btn btn-red w-100">Filter</button></div></div></form>{% endif %}
+{% if note %}<div class="alert alert-info rounded-0">{{ note }}</div>{% endif %}
+<div class="gp-card flat"><div class="table-wrap"><table class="gp-table"><thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}{% if rows and rows[0].actions %}<th></th>{% endif %}</tr></thead><tbody>
+{% for r in rows %}<tr>{% for c in r.cells %}<td>{% if c is mapping %}{% if c.href %}<a href="{{ c.href }}">{{ c.text }}</a>{% elif c.badge %}<span class="badge text-bg-{{ c.badge }} rounded-0">{{ c.text }}</span>{% else %}{{ c.text }}{% endif %}{% else %}{{ c }}{% endif %}</td>{% endfor %}
+{% if r.actions %}<td class="text-nowrap">{% for a in r.actions %}<form class="d-inline" method="post" action="{{ a.url }}" {% if a.confirm %}data-confirm="{{ a.confirm }}"{% endif %}>{{ csrf() }}<button class="btn btn-sm {{ a.cls }}">{{ a.label }}</button></form> {% endfor %}</td>{% endif %}</tr>
+{% else %}<tr><td colspan="{{ columns|length + 1 }}" class="muted">Nothing here yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% if pager and pager.pages > 1 %}<nav class="mt-3"><ul class="pagination justify-content-center">{% for n in range(1, [pager.pages, 15]|min + 1) %}<li class="page-item {{ 'active' if n == pager.page }}"><a class="page-link" href="{{ page_url(n) }}">{{ n }}</a></li>{% endfor %}</ul></nav>{% endif %}{% endblock %}

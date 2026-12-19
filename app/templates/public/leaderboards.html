@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "components/macros.html" import avatar, empty with context %}
+{% block title %}Leaderboards{% endblock %}
+{% block content %}<div class="container section">
+  <div class="section-head"><div><div class="kicker">STANDINGS</div><h1 class="mb-0">Leaderboards</h1></div></div>
+  <ul class="nav nav-pills mb-4 gap-2" role="tablist">
+    <li class="nav-item"><button class="btn btn-ghost active" data-bs-toggle="pill" data-bs-target="#tab-t">Tournaments</button></li>
+    <li class="nav-item"><button class="btn btn-ghost" data-bs-toggle="pill" data-bs-target="#tab-p">Players</button></li>
+    <li class="nav-item"><button class="btn btn-ghost" data-bs-toggle="pill" data-bs-target="#tab-tm">Teams</button></li>
+    <li class="nav-item"><button class="btn btn-ghost" data-bs-toggle="pill" data-bs-target="#tab-f">Top fraggers</button></li></ul>
+  <div class="tab-content">
+   <div class="tab-pane fade show active" id="tab-t">{% if tournaments %}<div class="row g-3">{% for t in tournaments %}<div class="col-md-6 col-lg-4"><a class="gp-card hover d-block text-reset" href="{{ url_for('lb.tournament', tid=t.id) }}"><div class="fw-bold">{{ t.title }}</div><div class="muted small">{{ t.status_label }} &middot; {{ t.prize_pool|inr }}</div></a></div>{% endfor %}</div>{% else %}{{ empty('fa-chart-simple','No live tables yet','Leaderboards appear when a tournament starts.') }}{% endif %}</div>
+   <div class="tab-pane fade" id="tab-p"><div class="gp-card"><div class="table-wrap"><table class="gp-table stack-table"><thead><tr><th>#</th><th>Player</th><th>Matches</th><th>Wins</th><th>Kills</th><th>Points</th></tr></thead><tbody>
+     {% for s in players %}<tr class="top{{ loop.index }}"><td class="rank" data-label="Rank">{{ s.current_rank }}</td><td data-label="Player"><a href="{{ url_for('main.player_profile', player_id=s.user.player_id) }}">{{ s.user.bgmi_name or s.user.full_name }}</a></td><td data-label="Matches">{{ s.matches }}</td><td data-label="Wins">{{ s.wins }}</td><td data-label="Kills">{{ s.kills }}</td><td data-label="Points"><b>{{ '%g'|format(s.points) }}</b></td></tr>{% else %}<tr><td colspan="6" class="muted">No verified results yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+   <div class="tab-pane fade" id="tab-tm"><div class="gp-card"><div class="table-wrap"><table class="gp-table stack-table"><thead><tr><th>#</th><th>Team</th><th>Matches</th><th>Wins</th><th>Kills</th><th>Points</th></tr></thead><tbody>
+     {% for s in teams %}<tr class="top{{ loop.index }}"><td class="rank" data-label="Rank">{{ s.current_rank }}</td><td data-label="Team"><a href="{{ url_for('main.team_profile', code=s.team.code) }}">{{ s.team.name }}</a></td><td data-label="Matches">{{ s.matches }}</td><td data-label="Wins">{{ s.wins }}</td><td data-label="Kills">{{ s.kills }}</td><td data-label="Points"><b>{{ '%g'|format(s.points) }}</b></td></tr>{% else %}<tr><td colspan="6" class="muted">No verified results yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+   <div class="tab-pane fade" id="tab-f"><div class="gp-card">{% for s in fraggers %}<div class="d-flex align-items-center gap-3 py-2">{{ avatar(s.user) }}<a class="text-reset flex-grow-1" href="{{ url_for('main.player_profile', player_id=s.user.player_id) }}"><b>{{ s.user.bgmi_name or s.user.full_name }}</b></a><span class="muted">best {{ s.highest_kills }}</span><b>{{ s.kills }} kills</b></div>{% else %}<p class="muted mb-0">No kills recorded yet.</p>{% endfor %}</div></div>
+  </div></div>{% endblock %}

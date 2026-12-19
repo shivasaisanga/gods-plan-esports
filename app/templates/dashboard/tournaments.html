@@ -1,0 +1,7 @@
+{% extends "dashboard/_layout.html" %}{% from "components/macros.html" import csrf, empty with context %}
+{% block title %}My tournaments{% endblock %}{% block heading %}My tournaments{% endblock %}
+{% block body %}{% if regs %}<div class="gp-card"><div class="table-wrap"><table class="gp-table stack-table"><thead><tr><th>Tournament</th><th>Entry</th><th>Slot</th><th>Status</th><th>Starts</th><th></th></tr></thead><tbody>
+{% for r in regs %}<tr><td data-label="Tournament"><a href="{{ url_for('main.tournament_detail', slug=r.tournament.slug) }}">{{ r.tournament.title }}</a></td><td data-label="Entry">{{ r.display_name }}</td><td data-label="Slot">{{ r.slot_number or '-' }}</td><td data-label="Status"><span class="pill">{{ r.status }}</span></td><td data-label="Starts">{{ r.tournament.starts_at|dt }}</td>
+<td>{% if r.status == 'reserved' %}<a class="btn btn-red btn-sm" href="{{ url_for('payments.checkout', reg_id=r.id) }}">Pay</a>{% endif %}{% if r.status in ['reserved','confirmed'] and r.user_id == current_user.id and r.tournament.status in ['upcoming','registration_open','registration_closed'] %}
+<form class="d-inline" method="post" action="{{ url_for('tournaments.cancel', reg_id=r.id) }}" data-confirm="Cancel this registration? Refunds follow the Refund Policy.">{{ csrf() }}<button class="btn btn-outline-danger btn-sm">Cancel</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
+{% else %}{{ empty('fa-trophy','No tournaments yet','Register for your first tournament.') }}{% endif %}{% endblock %}

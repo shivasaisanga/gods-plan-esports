@@ -1,0 +1,4 @@
+{% extends "dashboard/_layout.html" %}{% block title %}Referrals{% endblock %}{% block heading %}Referral rewards{% endblock %}
+{% block body %}<div class="gp-card mb-4"><p class="muted">Invite friends. When a friend verifies their email and completes their first tournament registration you earn <b>50 XP</b> and they get <b>25 XP</b>.</p>
+<div class="input-group"><input class="form-control" readonly value="{{ link }}" aria-label="Referral link"><button class="btn btn-red" data-copy="{{ link }}" type="button">Copy</button></div><p class="mt-3 mb-0">Referral earnings: <b>{{ xp }} XP</b></p></div>
+<div class="gp-card"><h2 class="h5">Your referrals</h2>{% for r in refs %}<div class="d-flex justify-content-between py-2"><span>{{ r.referred.full_name }}</span><span class="pill">{{ r.status }}</span></div>{% else %}<p class="muted mb-0">No referrals yet.</p>{% endfor %}</div>{% endblock %}

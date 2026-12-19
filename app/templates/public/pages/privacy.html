@@ -1,0 +1,8 @@
+{% extends "public/pages/_layout.html" %}{% block body %}
+<p>This policy explains what we collect and why. Replace the contact details and registered entity name with your own before going live.</p>
+<h3>Data we collect</h3><ul><li>Account data: name, email, mobile number, password (stored only as a salted hash).</li><li>Gaming data: BGMI Character ID and in-game name, team membership, registrations, results and statistics.</li><li>Payment data: Razorpay order and payment IDs and amounts. We never see or store card, UPI PIN or bank credentials.</li><li>Verification data: identity documents submitted for prize payouts, stored privately and visible only to authorised admins.</li><li>Technical data: IP address and device information for security and duplicate-account detection.</li></ul>
+<h3>How we use it</h3><p>To run tournaments, verify eligibility, process payments and prizes, send transactional emails (OTPs, confirmations, room details), prevent fraud and comply with law.</p>
+<h3>Sharing</h3><p>We share data only with processors needed to operate the service: Razorpay (payments), Brevo (email), Neon and Render (hosting). Public profiles show your in-game name, stats and team. We do not sell personal data.</p>
+<h3>Your rights</h3><p>You can edit your profile, request export or deletion of your account, and withdraw consent by contacting {{ get_setting('contact_email') }}. Some records (payments, prize payouts) must be retained for legal and accounting reasons.</p>
+<h3>Security</h3><p>Passwords are hashed, sessions are protected, uploads are validated, and admin actions are logged. No system is perfectly secure; report issues to us immediately.</p>
+{% endblock %}

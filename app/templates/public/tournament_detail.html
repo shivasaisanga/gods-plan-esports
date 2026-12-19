@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import status_badge, csrf with context %}
+{% block title %}{{ t.title }}{% endblock %}
+{% block desc %}{{ t.title }} - {{ t.mode_label }} BGMI tournament. Prize pool {{ t.prize_pool }} INR.{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="gp-card p-0 mb-4" style="overflow:hidden"><div class="t-banner" style="height:220px;{% if t.banner %}background-image:url('{{ url_for('static', filename=t.banner) }}'){% endif %}"><div><div class="mb-2">{{ status_badge(t) }} <span class="pill">{{ t.mode_label }}</span> <span class="pill">{{ t.category|title }}</span></div><h1 class="mb-0">{{ t.title }}</h1></div></div></div>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="gp-card mb-4"><div class="row g-3 t-meta" style="grid-template-columns:none">
+        <div class="col-6 col-md-3"><small>Prize pool</small><b class="prize fs-4">{{ t.prize_pool|inr }}</b></div>
+        <div class="col-6 col-md-3"><small>Entry fee</small><b class="fs-4">{{ 'Free' if not t.is_paid else t.entry_fee|inr }}</b></div>
+        <div class="col-6 col-md-3"><small>Slots</small><b class="fs-4">{{ t.taken_slots }}/{{ t.max_slots }}</b></div>
+        <div class="col-6 col-md-3"><small>Matches</small><b class="fs-4">{{ t.num_matches }}</b></div></div>
+        <hr style="border-color:var(--line)"><div class="row g-3 small">
+        <div class="col-md-6"><span class="muted">Registration:</span> {{ t.reg_start|dt }} &rarr; {{ t.reg_end|dt }}</div>
+        <div class="col-md-6"><span class="muted">Starts:</span> <span data-utc="{{ t.starts_at|iso }}">{{ t.starts_at|dt }}</span></div>
+        <div class="col-md-6"><span class="muted">Maps:</span> {{ t.maps }}</div><div class="col-md-6"><span class="muted">Organizer:</span> {{ t.organizer }}</div></div></div>
+      {% if t.description %}<div class="gp-card mb-4"><h2 class="h5">About</h2><p class="muted mb-0" style="white-space:pre-line">{{ t.description }}</p></div>{% endif %}
+      <div class="gp-card mb-4"><h2 class="h5">Prize distribution</h2>
+        {% if prizes %}<table class="gp-table"><tbody>{% for d in prizes %}<tr><td>{{ d.label or d.placement }}</td><td class="prize"><b>{{ d.amount|inr }}</b></td><td class="muted">{{ d.registration.display_name if d.registration and d.published else '' }}</td></tr>{% endfor %}</tbody></table>
+        {% else %}<p class="muted mb-0">Prize split will be announced by the organizer.</p>{% endif %}</div>
+      {% if t.rule_items %}<div class="gp-card mb-4"><h2 class="h5">Tournament rules</h2><ol class="muted mb-0">{% for r in t.rule_items %}<li>{% if r.title %}<strong>{{ r.title }}.</strong> {% endif %}{{ r.body }}</li>{% endfor %}</ol></div>{% endif %}
+      {% if matches %}<div class="gp-card mb-4"><h2 class="h5">Schedule</h2><div class="table-wrap"><table class="gp-table"><thead><tr><th>Match</th><th>Map</th><th>Time</th><th>Status</th></tr></thead><tbody>
+        {% for m in matches %}<tr><td><a href="{{ url_for('matches.detail', match_id=m.id) }}">{{ m.display_title }}</a></td><td>{{ m.map_name }}</td><td><span data-utc="{{ m.scheduled_at|iso }}">{{ m.scheduled_at|dt }}</span></td><td>{{ m.status|title }}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+      {% if board %}<div class="gp-card mb-4"><div class="d-flex justify-content-between"><h2 class="h5">Leaderboard</h2><a href="{{ url_for('lb.tournament', tid=t.id) }}">Full leaderboard &rarr;</a></div><div class="table-wrap"><table class="gp-table"><thead><tr><th>#</th><th>Team</th><th>Kills</th><th>Pts</th></tr></thead><tbody>
+        {% for r in board %}<tr class="top{{ r.rank }}"><td class="rank">{{ r.rank }}</td><td>{{ r.name }}</td><td>{{ r.kills }}</td><td><b>{{ '%g'|format(r.total) }}</b></td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+      <div class="gp-card"><h2 class="h5">Registered teams ({{ regs|length }})</h2>{% if regs %}<div class="d-flex flex-wrap gap-2">{% for r in regs %}<span class="pill">#{{ r.slot_number }} {{ r.display_name }}</span>{% endfor %}</div>{% else %}<p class="muted mb-0">No confirmed teams yet.</p>{% endif %}</div>
+    </div>
+    <div class="col-lg-4"><div class="gp-card side" style="top:90px">
+      {% if t.status in ['upcoming','registration_open'] and t.starts_at %}<div class="kicker mb-2">STARTS IN</div><div class="countdown mb-3" data-countdown="{{ t.starts_at|iso }}"></div>{% endif %}
+      {% if my_reg %}
+        <div class="alert alert-success rounded-0">{{ 'You are registered' if my_reg.status == 'confirmed' else 'Slot reserved - payment pending' }}{% if my_reg.slot_number %} (slot #{{ my_reg.slot_number }}){% endif %}.</div>
+        {% if my_reg.status == 'reserved' %}<a class="btn btn-red w-100 mb-2" href="{{ url_for('payments.checkout', reg_id=my_reg.id) }}">Complete payment</a>{% endif %}
+        {% if t.status in ['upcoming','registration_open','registration_closed'] and my_reg.user_id == current_user.id %}<form method="post" action="{{ url_for('tournaments.cancel', reg_id=my_reg.id) }}" data-confirm="Cancel your registration? Refunds follow the Refund Policy (free until {{ t.cancel_hours }}h before start).">{{ csrf() }}<button class="btn btn-outline-danger w-100">Cancel registration</button></form>{% endif %}
+      {% elif t.registration_is_open %}
+        {% if t.slots_left == 0 %}<button class="btn btn-ghost w-100" disabled>Tournament full</button>
+        {% elif current_user.is_authenticated %}<a class="btn btn-red w-100" href="{{ url_for('tournaments.register', tid=t.id) }}">{{ 'Join for ' ~ (t.entry_fee|inr) if t.is_paid else 'Join free' }}</a>
+        {% else %}<a class="btn btn-red w-100" href="{{ url_for('auth.login', next=request.path) }}">Log in to join</a>{% endif %}
+      {% else %}<button class="btn btn-ghost w-100" disabled>{{ 'Registration closed' if t.status in ['registration_closed','ongoing'] else t.status_label }}</button>{% endif %}
+      <a class="btn btn-ghost w-100 mt-2" href="{{ url_for('main.poster', slug=t.slug) }}" download><i class="fa-solid fa-image me-2"></i>Download poster</a>
+      {% if t.is_paid %}<p class="muted small mt-3 mb-0"><i class="fa-solid fa-lock me-1"></i>Payments are processed by Razorpay. Cancel free up to {{ t.cancel_hours }}h before start. <a href="{{ url_for('main.refund_policy') }}">Refund policy</a></p>{% endif %}
+      {% if announcements %}<hr style="border-color:var(--line)"><h3 class="h6">Updates</h3>{% for a in announcements %}<p class="small mb-2"><b>{{ a.title }}</b><br><span class="muted">{{ a.body|truncate(110) }}</span></p>{% endfor %}{% endif %}
+    </div></div>
+  </div></div>
+{% endblock %}

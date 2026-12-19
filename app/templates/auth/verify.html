@@ -1,0 +1,5 @@
+{% extends "auth/_shell.html" %}{% from "components/macros.html" import field, csrf with context %}
+{% block title %}Verify email{% endblock %}{% block kicker %}ALMOST THERE{% endblock %}{% block heading %}Verify your email{% endblock %}
+{% block body %}<p class="muted">We sent a 6-digit code to <b>{{ email }}</b>. It expires in 10 minutes.</p>
+<form method="post" novalidate data-lock>{{ form.hidden_tag() }}{{ field(form.code, inputmode='numeric', autocomplete='one-time-code', maxlength=6, placeholder='123456') }}<button class="btn btn-red w-100" type="submit">Verify</button></form>
+<form method="post" action="{{ url_for('auth.resend') }}" class="mt-3">{{ csrf() }}<button class="btn btn-ghost w-100">Resend code</button></form>{% endblock %}

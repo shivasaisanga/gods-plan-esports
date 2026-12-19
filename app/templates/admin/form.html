@@ -1,0 +1,13 @@
+{% extends "admin/_layout.html" %}{% from "components/macros.html" import csrf with context %}
+{% block title %}{{ title }}{% endblock %}{% block heading %}{{ title }}{% endblock %}
+{% block head_actions %}{% if back %}<a class="btn btn-ghost" href="{{ back }}">Back</a>{% endif %}{% endblock %}
+{% block body %}{% if note %}<div class="alert alert-info rounded-0">{{ note }}</div>{% endif %}
+<form class="gp-card" method="post" action="{{ action }}" {% if multipart %}enctype="multipart/form-data"{% endif %} data-lock>{{ csrf() }}<div class="row g-3">
+{% for f in fields %}<div class="{{ 'col-12' if f.type in ['textarea'] else 'col-md-6' }}">
+{% if f.type == 'checkbox' %}<div class="form-check mt-4"><input class="form-check-input" type="checkbox" id="{{ f.name }}" name="{{ f.name }}" value="1" {{ 'checked' if f.value }}><label class="form-check-label" for="{{ f.name }}">{{ f.label }}</label></div>
+{% else %}<label class="form-label" for="{{ f.name }}">{{ f.label }}</label>
+{% if f.type == 'textarea' %}<textarea class="form-control" id="{{ f.name }}" name="{{ f.name }}" rows="5">{{ f.value or '' }}</textarea>
+{% elif f.type == 'select' %}<select class="form-select" id="{{ f.name }}" name="{{ f.name }}">{% for o in f.options %}{% set ov = o[0] if o is not string else o %}{% set ol = o[1] if o is not string else (o.replace('_',' ').title() if o else '-') %}<option value="{{ ov }}" {{ 'selected' if ov == f.value }}>{{ ol }}</option>{% endfor %}</select>
+{% elif f.type == 'file' %}<input class="form-control" type="file" id="{{ f.name }}" name="{{ f.name }}" accept="image/png,image/jpeg,image/webp">
+{% else %}<input class="form-control" type="{{ f.type or 'text' }}" id="{{ f.name }}" name="{{ f.name }}" value="{{ f.value if f.value is not none else '' }}">{% endif %}{% endif %}</div>{% endfor %}
+<div class="col-12"><button class="btn btn-red" type="submit">{{ submit }}</button></div></div></form>{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "components/macros.html" import paginate, empty with context %}
+{% block title %}Teams{% endblock %}
+{% block content %}<div class="container section"><div class="section-head"><div><div class="kicker">SQUADS</div><h1 class="mb-0">Teams</h1></div>
+  <form class="d-flex gap-2" method="get"><input class="form-control" name="q" value="{{ term }}" placeholder="Search teams" aria-label="Search teams"><button class="btn btn-red">Search</button></form></div>
+  {% if pager.items %}<div class="row g-3">{% for t in pager.items %}{% set s = stats.get(t.id) %}<div class="col-md-6 col-lg-4"><a class="gp-card hover d-block text-reset" href="{{ url_for('main.team_profile', code=t.code) }}">
+    <div class="d-flex gap-3 align-items-center">{% if t.logo %}<img class="avatar lg" style="width:64px;height:64px" src="{{ url_for('static', filename=t.logo) }}" alt="">{% else %}<span class="avatar lg" style="width:64px;height:64px;font-size:1.4rem">{{ t.name[:1]|upper }}</span>{% endif %}
+    <div><div class="h5 mb-0">{{ t.name }} {% if t.verified %}<i class="fa-solid fa-circle-check" style="color:var(--good)" title="Verified"></i>{% endif %}</div><div class="muted small">{{ t.size }} players &middot; Captain {{ t.captain.bgmi_name or t.captain.full_name }}</div></div></div>
+    <div class="d-flex gap-4 mt-3 small muted"><span>{{ s.matches if s else 0 }} matches</span><span>{{ s.wins if s else 0 }} wins</span><span>{{ '%g'|format(s.points if s else 0) }} pts</span></div></a></div>{% endfor %}</div>
+  {{ paginate(pager, 'main.teams', q=term) }}{% else %}{{ empty('fa-people-group','No teams found','Be the first to create one.') }}{% endif %}</div>{% endblock %}

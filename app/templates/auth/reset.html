@@ -1,0 +1,3 @@
+{% extends "auth/_shell.html" %}{% from "components/macros.html" import field with context %}
+{% block title %}New password{% endblock %}{% block kicker %}ACCOUNT RECOVERY{% endblock %}{% block heading %}Choose a new password{% endblock %}
+{% block body %}<form method="post" novalidate data-lock>{{ form.hidden_tag() }}{{ field(form.password, autocomplete='new-password') }}{{ field(form.confirm, autocomplete='new-password') }}<button class="btn btn-red w-100" type="submit">Update password</button></form>{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "dashboard/_layout.html" %}{% from "components/macros.html" import csrf, avatar with context %}
+{% block title %}My profile{% endblock %}{% block heading %}My profile{% endblock %}
+{% block body %}<div class="row g-4"><div class="col-xl-8"><form class="gp-card" method="post" enctype="multipart/form-data" data-lock>{{ csrf() }}<input type="hidden" name="action" value="profile">
+<div class="d-flex gap-3 align-items-center mb-3">{{ avatar(current_user, 'lg') }}<div><div class="fw-bold">{{ current_user.player_id }}</div><div class="muted small">{{ current_user.email }} &middot; joined {{ current_user.created_at|d }}</div><div class="muted small">Team: {{ current_user.current_team.name if current_user.current_team else 'none' }}</div></div></div>
+<div class="row g-3"><div class="col-md-6"><label class="form-label" for="full_name">Full name</label><input class="form-control" id="full_name" name="full_name" value="{{ current_user.full_name }}" required></div>
+<div class="col-md-6"><label class="form-label" for="bgmi_name">BGMI in-game name</label><input class="form-control" id="bgmi_name" name="bgmi_name" value="{{ prof.bgmi_name or '' }}" maxlength="60"></div>
+<div class="col-md-6"><label class="form-label" for="bgmi_id">BGMI Character ID</label><input class="form-control" id="bgmi_id" name="bgmi_id" inputmode="numeric" value="{{ prof.bgmi_id or '' }}" maxlength="15"></div>
+<div class="col-md-6"><label class="form-label" for="discord_tag">Discord</label><input class="form-control" id="discord_tag" name="discord_tag" value="{{ prof.discord_tag or '' }}"></div>
+<div class="col-12"><label class="form-label" for="bio">Bio</label><textarea class="form-control" id="bio" name="bio" rows="3" maxlength="400">{{ prof.bio or '' }}</textarea></div>
+<div class="col-12"><label class="form-label" for="photo">Profile photo (PNG/JPG/WEBP, max 6 MB)</label><input class="form-control" type="file" id="photo" name="photo" accept="image/png,image/jpeg,image/webp"></div>
+<div class="col-12"><button class="btn btn-red" type="submit">Save profile</button></div></div></form></div>
+<div class="col-xl-4"><div class="gp-card"><h2 class="h5">Identity verification</h2>
+<p class="muted small">Required to claim prizes. Upload a clear photo of a government ID. It is stored privately and only reviewed by authorised admins.</p>
+<p>Status: <span class="pill">{{ prof.verification_status }}</span></p>{% if prof.verification_note %}<p class="small" style="color:var(--red-2)">{{ prof.verification_note }}</p>{% endif %}
+{% if prof.verification_status != 'verified' %}<form method="post" enctype="multipart/form-data" data-lock>{{ csrf() }}<input type="hidden" name="action" value="identity"><input class="form-control mb-2" type="file" name="identity_doc" accept="image/png,image/jpeg,image/webp" required><button class="btn btn-violet w-100">Submit document</button></form>{% endif %}</div></div></div>{% endblock %}

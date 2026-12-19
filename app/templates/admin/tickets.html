@@ -1,0 +1,6 @@
+{% extends "admin/_layout.html" %}{% from "components/macros.html" import csrf with context %}
+{% block title %}Support{% endblock %}{% block heading %}Support tickets{% endblock %}
+{% block head_actions %}{% for s in ['open','answered','closed'] %}<a class="btn btn-ghost btn-sm {{ 'active' if s == status }}" href="{{ url_for('admin.tickets', status=s) }}">{{ s|title }}</a> {% endfor %}{% endblock %}
+{% block body %}{% for t in items %}<div class="gp-card mb-3"><div class="d-flex justify-content-between"><b>{{ t.subject }}</b><span class="pill">{{ t.status }}</span></div><div class="muted small">{{ t.name }} &middot; {{ t.email }} &middot; {{ t.created_at|dt }}</div><p class="mt-2" style="white-space:pre-line">{{ t.message }}</p>
+{% if t.reply %}<div class="room-box mb-2"><b>Reply:</b> {{ t.reply }}</div>{% endif %}
+<form method="post" class="d-flex gap-2 flex-wrap">{{ csrf() }}<input type="hidden" name="id" value="{{ t.id }}"><input class="form-control" name="reply" placeholder="Write a reply" aria-label="Reply" style="flex:1;min-width:220px"><button class="btn btn-red btn-sm" name="action" value="reply">Reply</button><button class="btn btn-ghost btn-sm" name="action" value="close">Close</button></form></div>{% else %}<p class="muted">No tickets.</p>{% endfor %}{% endblock %}

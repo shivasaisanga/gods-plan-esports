@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import t_card, paginate, empty with context %}
+{% block title %}Tournaments{% endblock %}
+{% block content %}<div class="container section">
+  <div class="section-head"><div><div class="kicker">COMPETE</div><h1 class="h1 mb-0">Tournaments</h1></div></div>
+  <form class="gp-card flat mb-4" method="get"><div class="row g-3 align-items-end">
+    <div class="col-md-4"><label class="form-label" for="q">Search</label><input class="form-control" id="q" name="q" value="{{ term }}" placeholder="Tournament name"></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="status">Status</label><select class="form-select" id="status" name="status"><option value="">All</option>{% for s in ['registration_open','upcoming','ongoing','registration_closed','completed','cancelled'] %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ s.replace('_',' ').title() }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="mode">Mode</label><select class="form-select" id="mode" name="mode"><option value="">All</option>{% for m in ['solo','duo','squad','tdm','scrims'] %}<option value="{{ m }}" {{ 'selected' if m == mode }}>{{ m|title }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="category">Type</label><select class="form-select" id="category" name="category"><option value="">All</option>{% for c in ['free','paid','daily','weekly','monthly','special','custom'] %}<option value="{{ c }}" {{ 'selected' if c == category }}>{{ c|title }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-2"><button class="btn btn-red w-100">Filter</button></div></div></form>
+  {% if pager.items %}<div class="row g-4">{% for t in pager.items %}<div class="col-md-6 col-lg-4">{{ t_card(t) }}</div>{% endfor %}</div>{{ paginate(pager, 'main.tournaments', status=status, mode=mode, category=category, q=term) }}
+  {% else %}{{ empty('fa-trophy', 'No tournaments match', 'Try clearing the filters.') }}{% endif %}
+</div>{% endblock %}

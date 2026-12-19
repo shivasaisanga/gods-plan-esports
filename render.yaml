@@ -1,0 +1,62 @@
+services:
+  - type: web
+    name: gods-plan-esports
+    runtime: python
+    plan: starter            # a persistent disk requires a paid instance; free tier file uploads are ephemeral
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask db upgrade && flask init-data && gunicorn -c gunicorn.conf.py run:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: FLASK_APP
+        value: run.py
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: DISCORD_WEBHOOK_URL
+        sync: false
+      - key: UPLOAD_PUBLIC_DIR
+        value: /var/data/uploads
+      - key: UPLOAD_PRIVATE_DIR
+        value: /var/data/private
+    disk:
+      name: uploads
+      mountPath: /var/data
+      sizeGB: 2
+  - type: cron
+    name: gods-plan-jobs
+    runtime: python
+    plan: starter
+    schedule: "* * * * *"      # every minute: reminders, room credentials, expiring slot reservations
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask run-jobs
+    envVars:
+      - fromService: {type: web, name: gods-plan-esports, envVarKey: SECRET_KEY}
+      - key: FLASK_APP
+        value: run.py
+      - key: FLASK_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false

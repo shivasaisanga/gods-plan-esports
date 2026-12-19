@@ -1,0 +1,1 @@
+{% extends "emails/base.html" %}{% block body %}<h2 style="margin-top:0">Prize claim update</h2><p>Your claim for <b>{{ dist.tournament.title }}</b> ({{ dist.label }}, Rs {{ dist.amount }}) is now <b>{{ status }}</b>.</p>{% if claim.note %}<p>Note: {{ claim.note }}</p>{% endif %}{% endblock %}
