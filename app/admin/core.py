@@ -1,3 +1,4 @@
+from app.utils.tz import fmt_local, tz_label
 import re
 from flask import render_template, request, flash, redirect, url_for, abort, send_file, current_app
 from flask_login import current_user
@@ -180,9 +181,9 @@ def logs():
     if act:
         q = q.filter(AdminLog.action.ilike(f"%{act}%"))
     p = q.order_by(AdminLog.created_at.desc()).paginate(page=request.args.get("page", 1, type=int), per_page=50, error_out=False)
-    rows = [dict(cells=[l.created_at.strftime("%d %b %H:%M:%S"), l.admin.full_name if l.admin else "system", l.action, f"{l.target_type or ''} {l.target_id or ''}"[:60],
+    rows = [dict(cells=[fmt_local(l.created_at, "%d %b %H:%M:%S"), l.admin.full_name if l.admin else "system", l.action, f"{l.target_type or ''} {l.target_id or ''}"[:60],
                         str(l.details or "")[:90], l.ip or ""]) for l in p.items]
-    return table("Activity logs", ["When (UTC)", "Admin", "Action", "Target", "Details", "IP"], rows, pager=p, filters=[dict(name="action", label="Filter action", value=act)])
+    return table("Activity logs", [f"When ({tz_label()})", "Admin", "Action", "Target", "Details", "IP"], rows, pager=p, filters=[dict(name="action", label="Filter action", value=act)])
 
 
 @bp.route("/settings", methods=["GET", "POST"])

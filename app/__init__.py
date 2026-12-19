@@ -88,17 +88,20 @@ def register_hooks(app):
         return dict(site_name=app.config["SITE_NAME"], tagline=app.config["TAGLINE"], unread_count=unread,
                     get_setting=get_setting, now=utcnow(), razorpay_mode=app.config["RAZORPAY_KEY_ID"][:8])
 
+    from .utils.tz import fmt_local, fmt_input, tz_label
+    app.jinja_env.globals.update(fmt_local=fmt_local, tz_label=tz_label)
+
     @app.template_filter("inr")
     def inr(v):
         return "Rs {:,}".format(int(v or 0))
 
     @app.template_filter("dt")
     def dtf(v, fmt="%d %b %Y, %H:%M"):
-        return v.strftime(fmt) + " UTC" if v else "TBA"
+        return fmt_local(v, fmt) + " " + tz_label() if v else "TBA"
 
     @app.template_filter("d")
     def dtd(v):
-        return v.strftime("%d %b %Y") if v else "TBA"
+        return fmt_local(v, "%d %b %Y") if v else "TBA"
 
     @app.template_filter("iso")
     def iso(v):
@@ -106,7 +109,7 @@ def register_hooks(app):
 
     @app.template_filter("inputdt")
     def inputdt(v):
-        return v.strftime("%Y-%m-%dT%H:%M") if v else ""
+        return fmt_input(v)
 
     @app.before_request
     def maintenance():

@@ -1,4 +1,5 @@
 import io
+from app.utils.tz import fmt_local, tz_label
 import qrcode
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.utils import ImageReader
@@ -80,7 +81,7 @@ def receipt_pdf(payment, verify_url):
             ("Tournament", payment.tournament.title), ("Team / entry", payment.registration.display_name),
             ("Razorpay order", payment.razorpay_order_id), ("Razorpay payment", payment.razorpay_payment_id or "-"),
             ("Mode", payment.mode), ("Status", payment.status.replace("_", " ")),
-            ("Paid at (UTC)", payment.paid_at.strftime("%d %b %Y %H:%M") if payment.paid_at else "-"),
+            (f"Paid at ({tz_label()})", fmt_local(payment.paid_at, "%d %b %Y %H:%M") if payment.paid_at else "-"),
             ("Amount", f"INR {payment.rupees:,.2f}")]
     for k, v in rows:
         c.setFont("Helvetica-Bold", 10)

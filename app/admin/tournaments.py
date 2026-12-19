@@ -7,6 +7,7 @@ from app.models import (Tournament, TournamentRule, TournamentStage, TournamentG
                         TournamentRegistration, RegistrationPlayer, PrizeDistribution, ScoreAudit, LeaderboardSnapshot, Payment, User, TEAM_SIZE, MODES, CATEGORIES,
                         utcnow)
 from app.utils.decorators import admin_required
+from app.utils.tz import fmt_input, fmt_local, tz_label
 from app.utils.helpers import log_admin, parse_dt, to_int, unique_slug, get_setting
 from app.utils.uploads import save_image, UploadError
 from app.services import tournaments as treg, results as rsvc, brackets, prizes as prize_svc
@@ -31,10 +32,10 @@ def _t_fields(t=None):
         dict(name="entry_fee", label="Entry fee (INR, 0 = free)", type="number", value=g("entry_fee", 0)),
         dict(name="prize_pool", label="Total prize pool (INR)", type="number", value=g("prize_pool", 0)),
         dict(name="max_slots", label="Maximum slots", type="number", value=g("max_slots", 25)),
-        dict(name="reg_start", label="Registration opens (UTC)", type="datetime-local", value=g("reg_start") and g("reg_start").strftime("%Y-%m-%dT%H:%M")),
-        dict(name="reg_end", label="Registration deadline (UTC)", type="datetime-local", value=g("reg_end") and g("reg_end").strftime("%Y-%m-%dT%H:%M")),
-        dict(name="starts_at", label="Tournament start (UTC)", type="datetime-local", value=g("starts_at") and g("starts_at").strftime("%Y-%m-%dT%H:%M")),
-        dict(name="ends_at", label="Tournament end (UTC)", type="datetime-local", value=g("ends_at") and g("ends_at").strftime("%Y-%m-%dT%H:%M")),
+        dict(name="reg_start", label=f"Registration opens ({tz_label()})", type="datetime-local", value=fmt_input(g("reg_start"))),
+        dict(name="reg_end", label=f"Registration deadline ({tz_label()})", type="datetime-local", value=fmt_input(g("reg_end"))),
+        dict(name="starts_at", label=f"Tournament start ({tz_label()})", type="datetime-local", value=fmt_input(g("starts_at"))),
+        dict(name="ends_at", label=f"Tournament end ({tz_label()})", type="datetime-local", value=fmt_input(g("ends_at"))),
         dict(name="maps", label="Maps (comma separated)", value=g("maps", "Erangel")),
         dict(name="num_matches", label="Number of matches", type="number", value=g("num_matches", 4)),
         dict(name="bracket_type", label="Format", type="select", options=["league", "single_elim", "double_elim"], value=g("bracket_type", "league")),
@@ -103,8 +104,8 @@ def tournaments():
         q = q.filter(Tournament.status == status)
     p = q.order_by(Tournament.created_at.desc()).paginate(page=request.args.get("page", 1, type=int), per_page=25, error_out=False)
     rows = [dict(cells=[dict(text=t.title, href=url_for("admin.tournament_manage", tid=t.id)), t.mode_label, dict(text=t.status_label, badge="info"), t.entry_fee, t.prize_pool,
-                        f"{t.taken_slots}/{t.max_slots}", t.starts_at.strftime("%d %b %H:%M") if t.starts_at else "-"]) for t in p.items]
-    return table("Tournaments", ["Title", "Mode", "Status", "Entry (INR)", "Prize (INR)", "Slots", "Starts (UTC)"], rows, pager=p,
+                        f"{t.taken_slots}/{t.max_slots}", fmt_local(t.starts_at, "%d %b %H:%M") if t.starts_at else "-"]) for t in p.items]
+    return table("Tournaments", ["Title", "Mode", "Status", "Entry (INR)", "Prize (INR)", "Slots", f"Starts ({tz_label()})"], rows, pager=p,
                  head_actions=[dict(label="New tournament", href=url_for("admin.tournament_new"))],
                  filters=[dict(name="status", label="Status", value=status, options=[""] + ["draft", "upcoming", "registration_open", "registration_closed", "ongoing", "completed", "cancelled"])])
 
@@ -351,8 +352,8 @@ def _m_fields(t, m=None):
         dict(name="title", label="Title (optional)", value=g("title")),
         dict(name="match_number", label="Match number", type="number", value=g("match_number", Match.query.filter_by(tournament_id=t.id).count() + 1)),
         dict(name="map_name", label="Map", type="select", options=maps + ([g("map_name")] if g("map_name") and g("map_name") not in maps else []), value=g("map_name", maps[0])),
-        dict(name="scheduled_at", label="Match time (UTC)", type="datetime-local", value=g("scheduled_at") and g("scheduled_at").strftime("%Y-%m-%dT%H:%M")),
-        dict(name="room_open_at", label="Room opens (UTC)", type="datetime-local", value=g("room_open_at") and g("room_open_at").strftime("%Y-%m-%dT%H:%M")),
+        dict(name="scheduled_at", label=f"Match time ({tz_label()})", type="datetime-local", value=fmt_input(g("scheduled_at"))),
+        dict(name="room_open_at", label=f"Room opens ({tz_label()})", type="datetime-local", value=fmt_input(g("room_open_at"))),
         dict(name="room_id", label="Room ID", value=g("room_id")),
         dict(name="room_password", label="Room password", value=g("room_password")),
         dict(name="credential_visibility", label="Credential visibility", type="select", options=["at_open", "hidden"], value=g("credential_visibility", "at_open")),
@@ -381,10 +382,10 @@ def matches():
     if tid:
         q = q.filter_by(tournament_id=tid)
     p = q.order_by(Match.scheduled_at.desc()).paginate(page=request.args.get("page", 1, type=int), per_page=30, error_out=False)
-    rows = [dict(cells=[dict(text=m.display_title, href=url_for("admin.match_manage", mid=m.id)), m.tournament.title, m.map_name, m.scheduled_at.strftime("%d %b %H:%M") if m.scheduled_at else "TBA",
+    rows = [dict(cells=[dict(text=m.display_title, href=url_for("admin.match_manage", mid=m.id)), m.tournament.title, m.map_name, fmt_local(m.scheduled_at, "%d %b %H:%M") if m.scheduled_at else "TBA",
                         len(m.participants), dict(text=m.status, badge={"live": "danger", "completed": "success", "cancelled": "secondary"}.get(m.status, "info"))]) for m in p.items]
     ts = Tournament.query.filter(Tournament.deleted_at.is_(None)).order_by(Tournament.created_at.desc()).limit(100).all()
-    return table("Matches", ["Match", "Tournament", "Map", "Scheduled (UTC)", "Teams", "Status"], rows, pager=p,
+    return table("Matches", ["Match", "Tournament", "Map", f"Scheduled ({tz_label()})", "Teams", "Status"], rows, pager=p,
                  filters=[dict(name="tournament", label="Tournament", value=tid, options=[("", "All")] + [(t.id, t.title) for t in ts])])
 
 

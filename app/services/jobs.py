@@ -7,6 +7,9 @@ from .rooms import eligible_users
 from .email import send_email
 
 
+from app.utils.tz import fmt_local, tz_label
+
+
 def run_all():
     """Idempotent scheduled work: run every minute from `flask run-jobs` (Render cron) or a Celery beat task."""
     out = {}
@@ -20,7 +23,7 @@ def run_all():
         if not m.reminder_sent and now >= m.scheduled_at - timedelta(minutes=30) and now < m.scheduled_at + timedelta(minutes=10):
             users = eligible_users(m)
             for u in users:
-                notify(u, f"Match starts soon: {m.tournament.title}", f"{m.display_title} begins at {m.scheduled_at:%d %b %H:%M} UTC.",
+                notify(u, f"Match starts soon: {m.tournament.title}", f"{m.display_title} begins at {fmt_local(m.scheduled_at, '%d %b %H:%M')} {tz_label()}.",
                        f"/matches/{m.id}", "reminder",
                        email=("match_reminder", f"Match reminder - {m.tournament.title}", dict(match=m)))
             m.reminder_sent, n_rem = True, n_rem + 1

@@ -98,7 +98,8 @@ def parse_dt(value):
         return None
     for fmt in ("%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
         try:
-            return datetime.strptime(value, fmt)
+            from .tz import local_to_utc
+            return local_to_utc(datetime.strptime(value, fmt))
         except ValueError:
             continue
     raise ValueError("Invalid date/time")

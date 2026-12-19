@@ -1,4 +1,5 @@
 import io
+from app.utils.tz import fmt_local, tz_label
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 
@@ -45,7 +46,7 @@ def tournament_poster(t):
     fee = "FREE ENTRY" if not t.is_paid else f"ENTRY Rs {t.entry_fee}"
     d.text((90, 1070), fee, font=_font(48), fill="#ffffff")
     if t.starts_at:
-        d.text((90, 1140), t.starts_at.strftime("%d %b %Y  -  %H:%M UTC"), font=_font(40), fill="#ffffff")
+        d.text((90, 1140), fmt_local(t.starts_at, "%d %b %Y  -  %H:%M") + " " + tz_label(), font=_font(40), fill="#ffffff")
     d.text((90, 1230), f"{t.max_slots} SLOTS  -  REGISTER NOW", font=_font(34), fill="#8b5cf6")
     buf = io.BytesIO()
     img.save(buf, "PNG")

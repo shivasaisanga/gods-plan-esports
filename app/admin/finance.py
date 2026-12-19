@@ -1,3 +1,4 @@
+from app.utils.tz import fmt_local
 import csv
 import io
 import os
@@ -39,7 +40,7 @@ def payments():
             acts.append(post_action("Re-check with Razorpay", url_for("admin.payment_recheck", pid=x.id)))
         if x.status in ("paid", "partially_refunded") and current_user.can("refunds"):
             acts.append(post_action("Refund", url_for("admin.refund_do", pid=x.id), confirm="Refund the remaining amount via Razorpay?", cls="btn-outline-danger"))
-        rows.append(dict(cells=[x.created_at.strftime("%d %b %H:%M"), x.user.full_name, x.tournament.title, f"Rs {x.rupees:g}",
+        rows.append(dict(cells=[fmt_local(x.created_at, "%d %b %H:%M"), x.user.full_name, x.tournament.title, f"Rs {x.rupees:g}",
                                 dict(text=x.status.replace("_", " "), badge={"paid": "success", "failed": "danger", "created": "warning"}.get(x.status, "secondary")),
                                 x.razorpay_order_id, x.razorpay_payment_id or "-", x.receipt_no or "-", x.mode], actions=acts))
     ts = Tournament.query.filter(Tournament.deleted_at.is_(None)).order_by(Tournament.created_at.desc()).limit(100).all()
@@ -95,7 +96,7 @@ def refund_do(pid):
 @admin_required("refunds")
 def refunds():
     p = Refund.query.order_by(Refund.created_at.desc()).paginate(page=request.args.get("page", 1, type=int), per_page=30, error_out=False)
-    rows = [dict(cells=[r.created_at.strftime("%d %b %H:%M"), r.payment.user.full_name, r.payment.tournament.title, f"Rs {r.amount / 100:g}",
+    rows = [dict(cells=[fmt_local(r.created_at, "%d %b %H:%M"), r.payment.user.full_name, r.payment.tournament.title, f"Rs {r.amount / 100:g}",
                         dict(text=r.status, badge={"processed": "success", "failed": "danger"}.get(r.status, "warning")), r.reason or "", r.razorpay_refund_id or "-", r.error or ""]) for r in p.items]
     return table("Refunds", ["Time", "Player", "Tournament", "Amount", "Status", "Reason", "Razorpay refund", "Error"], rows, pager=p,
                  note="To refund, open Payments and use the Refund action on a paid payment. Failed refunds can be retried there.")
