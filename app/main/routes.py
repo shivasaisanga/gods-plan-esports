@@ -327,3 +327,16 @@ def service_worker():
 @bp.route("/offline")
 def offline():
     return render_template("public/offline.html")
+
+
+@bp.route("/static/uploads/<path:filename>")
+def public_upload(filename):
+    """Serve public uploads from UPLOAD_PUBLIC_DIR (works with a persistent disk or the default folder)."""
+    import os
+    root = current_app.config["UPLOAD_PUBLIC_DIR"]
+    path = os.path.join(root, os.path.basename(filename))
+    if not os.path.isfile(path):
+        abort(404)
+    resp = send_file(path)
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp

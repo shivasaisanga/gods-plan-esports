@@ -1,1 +1,1 @@
-web: flask db upgrade && flask init-data && gunicorn -c gunicorn.conf.py "run:app"
+web: flask --app wsgi db upgrade && flask --app wsgi init-data && gunicorn -c gunicorn.conf.py wsgi:app

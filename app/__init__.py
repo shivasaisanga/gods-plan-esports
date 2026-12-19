@@ -29,7 +29,35 @@ def create_app(config_name=None):
     register_blueprints(app)
     register_hooks(app)
     register_cli(app)
+    start_internal_jobs(app)
     return app
+
+
+def start_internal_jobs(app):
+    """Optional in-process scheduler (set INTERNAL_JOBS=1) so reminders/room credentials work without a paid cron service.
+    Run with a single gunicorn worker (the default in gunicorn.conf.py) so jobs do not run twice."""
+    if app.config.get("TESTING") or os.getenv("INTERNAL_JOBS", "0") != "1":
+        return
+    import threading, time, logging
+    log = logging.getLogger("gods.jobs")
+
+    def loop():
+        from .services import jobs
+        time.sleep(20)
+        while True:
+            try:
+                with app.app_context():
+                    jobs.run_all()
+            except Exception:
+                log.exception("background jobs failed")
+                try:
+                    with app.app_context():
+                        db.session.rollback()
+                except Exception:
+                    pass
+            time.sleep(60)
+
+    threading.Thread(target=loop, daemon=True, name="gods-jobs").start()
 
 
 def register_blueprints(app):
@@ -144,7 +172,15 @@ def register_cli(app):
         if not Season.query.first():
             db.session.add(Season(name="Season 1", active=True))
         db.session.commit()
+        from .services.bootstrap import ensure_admin_from_env
+        ensure_admin_from_env(click.echo)
         click.echo("ok")
+
+    @app.cli.command("ensure-admin")
+    def ensure_admin():
+        """Create/sync the Super Admin from ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME env vars."""
+        from .services.bootstrap import ensure_admin_from_env
+        ensure_admin_from_env(click.echo)
 
     @app.cli.command("create-admin")
     @click.argument("email")

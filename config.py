@@ -5,10 +5,30 @@ load_dotenv()
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 
+def _writable_dir(env_name, default):
+    """Use the configured directory only if it can be created and written to; otherwise use the default.
+    (A path like /var/data/uploads crashes the app on hosts without a persistent disk.)"""
+    path = os.getenv(env_name) or default
+    try:
+        os.makedirs(path, exist_ok=True)
+        probe = os.path.join(path, ".write_test")
+        with open(probe, "w") as f:
+            f.write("1")
+        os.remove(probe)
+        return path
+    except OSError:
+        os.makedirs(default, exist_ok=True)
+        return default
+
+
 def _db_uri():
     uri = os.getenv("DATABASE_URL", "sqlite:///" + os.path.join(BASE_DIR, "dev.db"))
-    if uri.startswith("postgres://"):
-        uri = uri.replace("postgres://", "postgresql://", 1)
+    uri = uri.strip().strip('"').strip("'")
+    # Always use the psycopg2 driver (SQLAlchemy 2.1 would otherwise default to psycopg3, which is not installed).
+    for prefix in ("postgres://", "postgresql://"):
+        if uri.startswith(prefix):
+            uri = "postgresql+psycopg2://" + uri[len(prefix):]
+            break
     return uri
 
 
@@ -32,8 +52,8 @@ class Config:
 
     # Uploads (public = served from /static/uploads, private = served through permission checks)
     MAX_CONTENT_LENGTH = 6 * 1024 * 1024
-    UPLOAD_PUBLIC_DIR = os.getenv("UPLOAD_PUBLIC_DIR", os.path.join(BASE_DIR, "app", "static", "uploads"))
-    UPLOAD_PRIVATE_DIR = os.getenv("UPLOAD_PRIVATE_DIR", os.path.join(BASE_DIR, "instance", "private_uploads"))
+    UPLOAD_PUBLIC_DIR = _writable_dir("UPLOAD_PUBLIC_DIR", os.path.join(BASE_DIR, "app", "static", "uploads"))
+    UPLOAD_PRIVATE_DIR = _writable_dir("UPLOAD_PRIVATE_DIR", os.path.join(BASE_DIR, "instance", "private_uploads"))
     ALLOWED_IMAGE_EXT = {"png", "jpg", "jpeg", "webp"}
 
     # Brevo
@@ -98,8 +118,11 @@ class TestingConfig(Config):
 
 
 def get_config(name=None):
-    name = (name or os.getenv("FLASK_ENV") or "development").lower()
+    # Hosts like Render set RENDER=true; treat that as production even if FLASK_ENV was forgotten.
+    default_env = "production" if (os.getenv("RENDER") or os.getenv("DYNO") or os.getenv("RAILWAY_ENVIRONMENT")) else "development"
+    name = (name or os.getenv("FLASK_ENV") or default_env).lower()
     cfg = {"development": DevelopmentConfig, "production": ProductionConfig, "testing": TestingConfig}.get(name, DevelopmentConfig)
     if cfg is ProductionConfig and Config.SECRET_KEY == "dev-insecure-change-me":
-        raise RuntimeError("SECRET_KEY must be set in production")
+        raise RuntimeError("SECRET_KEY environment variable is missing. Add it in your host's Environment settings "
+                           "(generate one with: python -c \"import secrets;print(secrets.token_hex(32))\")")
     return cfg
